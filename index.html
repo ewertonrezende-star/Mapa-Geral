@@ -1224,7 +1224,26 @@ function applyResposta(resp) {
   updateCounts();
 }
 async function limparPreenchimento() {
-  if (!confirm("Limpar o preenchimento deste fornecedor?\n\nApaga os valores no ecrã e remove o estado «guardado» deste fornecedor (passa a contar como por guardar).")) return;
+  const nomeLoja = LOJAS[currentLoja] || currentLoja || "loja atual";
+  if (!confirm("Limpar TODO o preenchimento da loja " + nomeLoja + "?\n\nSerão apagadas as respostas guardadas de TODOS os fornecedores desta loja. As outras lojas, os dados de vendas e os artigos do mapa não serão alterados.")) return;
+
+  // Apaga primeiro todas as respostas guardadas apenas da loja selecionada.
+  // Se a gravação falhar, não limpa o ecrã nem apresenta sucesso.
+  try {
+    if (blobId && currentLoja) {
+      cloudData = await cloudGet(blobId);
+      if (!cloudData.lojas) cloudData.lojas = {};
+      if (!cloudData.lojas[currentLoja]) cloudData.lojas[currentLoja] = {};
+      cloudData.lojas[currentLoja].respostas = {};
+      await cloudPut(blobId, cloudData);
+    }
+  } catch (e) {
+    console.error("Não foi possível limpar os preenchimentos da loja:", e);
+    alert("Não foi possível limpar os preenchimentos guardados. Nada foi alterado na base de dados.\n\n" + (e.message || e));
+    return;
+  }
+
+  // Limpa os campos atualmente visíveis no mapa.
   document.querySelectorAll("#tbody tr").forEach(tr => {
     const inpReal = tr.querySelector(".stock-real");
     const inpAlt = tr.querySelector(".alt-enc");
@@ -1235,25 +1254,14 @@ async function limparPreenchimento() {
   document.getElementById("obsGeral").value = "";
   document.getElementById("preenchidoPor").value = "";
   updateCounts();
-  // Remove resposta guardada deste fornecedor no cloud
-  try {
-    if (blobId && currentLoja && currentForn) {
-      cloudData = await cloudGet(blobId);
-      if (cloudData.lojas && cloudData.lojas[currentLoja] && cloudData.lojas[currentLoja].respostas) {
-        delete cloudData.lojas[currentLoja].respostas[currentForn];
-        await cloudPut(blobId, cloudData);
-      }
-    }
-  } catch (e) {
-    console.warn("Não foi possível remover resposta online:", e);
-  }
+
   fillFornSelectsFromSales();
   if (currentForn) {
     const sel = document.getElementById("selectFornLoja");
     if (sel) sel.value = currentForn;
   }
   updateEmailGate();
-  document.getElementById("lojaDataStatus").textContent = "Preenchimento limpo · estado guardado removido";
+  document.getElementById("lojaDataStatus").textContent = "Todos os preenchimentos da loja " + nomeLoja + " foram limpos";
   document.getElementById("lojaDataStatus").className = "status warn";
 }
 

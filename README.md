@@ -1,52 +1,40 @@
-# Mapa Geral – Cooperativa Agrícola de Sintra
+# Mapa Geral — COOPSINTRA
 
-Aplicação web para **mapa de stock por loja**, com base de fornecedores fixa e listagem apenas de artigos com **vendas nos últimos 30 dias**.
+Aplicação web para apoiar a preparação e o preenchimento dos mapas de stock/encomenda por loja, com base fixa de artigos e fornecedores e análise das vendas recentes.
 
-**URL:** [https://ewertonrezende-star.github.io/Mapa-Geral/](https://ewertonrezende-star.github.io/Mapa-Geral/)
+- **Aplicação:** https://ewertonrezende-star.github.io/Mapa-Geral/
+- **Repositório:** https://github.com/ewertonrezende-star/Mapa-Geral
+- **Branch de publicação:** `main`
+- **Acesso pelo Portal Coop:** módulo Mapa Geral.
 
----
+## Objetivo
 
-## O que faz
+A Central/Compras prepara um mapa e disponibiliza os dados às lojas. Cada loja consulta os artigos relevantes, regista o stock real e as alterações necessárias e guarda o preenchimento online para consolidação pela Central.
 
-| Função | Descrição |
-|--------|-----------|
-| **Central / Compras** | Cria o mapa, publica ficheiros de vendas (30 dias + período homólogo) por loja e partilha o link |
-| **Loja** | Escolhe a loja, vê fornecedores com vendas, preenche stock real / alterações, guarda online e exporta Excel |
+## Funcionalidades
 
-- Catálogo de artigos e fornecedores **embutido** (não é necessário carregar stock geral).
-- Só aparecem artigos com **vendas 30 dias > 0** na loja em causa.
-- O fornecedor de cada artigo vem da base fixa.
-- Dados guardados no **Supabase** (tabela `mapas_geral`).
-- Pode ser instalada como **app** (PWA) no telemóvel ou PC.
+### Central / Compras
 
----
+- Criar um mapa e gerar um código/link de acesso.
+- Carregar ficheiros de vendas por loja, incluindo período recente e período homólogo.
+- Consultar o estado de preenchimento.
+- Partilhar o link com as lojas.
+- Acompanhar os dados guardados pelas lojas.
 
-## Como usar
+### Lojas
 
-### 1. Central cria o mapa
+- Aceder ao mapa através do código/link e da credencial da loja.
+- Consultar fornecedores e artigos aplicáveis à loja.
+- Ver stock do sistema, vendas recentes e vendas do período homólogo.
+- Registar stock real e alterações.
+- Consultar a previsão e a encomenda final calculadas.
+- Guardar o preenchimento online.
+- Imprimir, exportar para Excel e enviar os mapas por email, conforme as opções disponíveis na aplicação.
 
-1. Abre a app (código do mapa **vazio** = criar novo).
-2. Entra em **Central / Compras** com a senha da central.
-3. Copia o **código** ou o **link** e envia às lojas.
-4. Por cada loja, carrega:
-   - ficheiro **Vendas 30 dias** (`.xlsx` / `.csv`)
-   - ficheiro **Vendas período homólogo** (opcional)
-
-Formato típico Primavera: colunas Artigo, Descrição, STK. Actual, vendas… — a app usa a coluna de **Vendas Ano Corrente** como vendas 30 dias e o stock da coluna de stock quando existir.
-
-### 2. Loja preenche o mapa
-
-1. Abre o **link** enviado pela Central (ou cola o código).
-2. Escolhe a **loja** e a senha da loja.
-3. Seleciona o **fornecedor** na lista (só os que têm artigos com vendas 30 dias).
-4. Preenche **Stock Real** (e **Alteração** se precisar).
-5. **Guardar online** — um fornecedor de cada vez.
-6. Quando todos os fornecedores estiverem guardados, pode **Enviar por email** (gera Excel com uma folha por fornecedor).
-
-### 3. Lojas disponíveis
+## Lojas abrangidas
 
 | Código | Loja |
-|--------|------|
+| --- | --- |
 | AL | Albarraque |
 | AM | Arneiro Marinheiro |
 | CO | Colares |
@@ -54,95 +42,42 @@ Formato típico Primavera: colunas Artigo, Descrição, STK. Actual, vendas… �
 | LC | Sintra |
 | SA | Sabugo |
 
----
+## Dados e regras de negócio
 
-## Senhas neste computador
+- A base de artigos/fornecedores está incorporada na aplicação.
+- A apresentação dos artigos considera as vendas recentes da loja.
+- O mapa inclui informação do período homólogo quando disponibilizada pela Central.
+- O cálculo de previsão considera parâmetros como lead time e cobertura definidos na aplicação.
+- Os preenchimentos são guardados online no Supabase.
 
-Após entrar corretamente uma vez, a app **lembra** a autenticação neste browser/PC (Central e cada loja).
+Os nomes das colunas e a interpretação dos ficheiros de origem devem ser confirmados na interface antes de importar novos formatos do Primavera.
 
-- Botão **“Esquecer senhas neste computador”** na página inicial para limpar.
-- Os dados ficam só no `localStorage` deste dispositivo (`mapa_geral_auth_v1`).
+## Instalação (PWA)
 
----
+A aplicação inclui manifest e service worker e pode ser instalada a partir de um browser compatível. O cache offline não substitui a ligação à internet necessária para sincronizar e guardar os dados.
 
-## Instalar como app (PWA)
+## Estrutura
 
-1. Abre o site no telemóvel ou PC.
-2. Usa **Instalar app no telemóvel / PC** (ou o menu do browser → Instalar).
-3. No iPhone: Partilhar → **Adicionar ao Ecrã Principal**.
-
-Ficheiros necessários no repositório:
-
-```
-Mapa-Geral/
-├── index.html
-├── manifest.webmanifest
-├── sw.js
-├── logo-coopsintra.png
-└── icons/
-    ├── icon-192.png
-    └── icon-512.png
-```
-
----
-
-## Estrutura do projeto
-
-| Ficheiro | Função |
-|----------|--------|
-| `index.html` | Aplicação completa (UI + lógica + catálogo fixo) |
-| `manifest.webmanifest` | Nome/ícone da app instalável (**Mapa Geral**) |
-| `sw.js` | Service worker (cache offline básico) |
-| `icons/` | Ícones PWA (fundo vermelho para distinguir do Mapa Stock) |
-| `logo-coopsintra.png` | Logo no ecrã de entrada |
-
----
-
-## Supabase
-
-- Projeto: o mesmo da cooperativa (`coopsintra-stock`).
-- Tabela: **`mapas_geral`**
-- A Data API deve ter a tabela **exposta** e políticas RLS que permitam `SELECT` / `INSERT` / `UPDATE` para `anon` (ou equivalente para uso interno).
-
-Cada mapa é um registo com `id` (código) e JSON `lojas` (vendas + respostas).
-
----
-
-## Diferença face ao Mapa Stock antigo
-
-| | Mapa Stock (`coopsintra`) | Mapa Geral |
-|--|--------------------------|------------|
-| Base de fornecedores | Upload de stock geral | **Fixa** no código |
-| Filtro de artigos | Conforme stock/vendas carregados | **Só vendas 30 dias** por loja |
-| Homólogo | Não no mesmo formato | Coluna **Vendas Homólogo** |
-| Tabela Supabase | `mapas_stock` | `mapas_geral` |
-| Nome da app | Mapa Stock | **Mapa Geral** |
-| Ícone | Fundo azul | Fundo **vermelho** |
-
----
+- `index.html` — aplicação, interface, regras e catálogo.
+- `manifest.webmanifest` — configuração da aplicação instalável.
+- `sw.js` — service worker e cache.
+- `logo-coopsintra.png` — identidade visual.
+- `icons/` — ícones da PWA.
 
 ## Desenvolvimento local
 
-Abrir `index.html` num servidor local (necessário para PWA / alguns browsers):
+Pode servir a pasta através de um servidor HTTP:
 
 ```bash
-npx serve .
-# ou
 python3 -m http.server 8080
 ```
 
-Depois aceder a `http://localhost:8080`.
+Abrir `http://localhost:8080`.
 
----
+## Segurança e manutenção
 
-## Notas
-
-- Cada loja só vê artigos com vendas **nessa** loja; o mesmo fornecedor pode ter listas diferentes em Sintra e Colares.
-- A previsão de encomenda usa lead time (predefinido 30 dias) e cobertura ≈ 2 × lead time.
-- Exportação Excel e envio por email usam a biblioteca SheetJS (CDN).
-
----
-
-## Licença / uso
-
-Uso interno da **Cooperativa Agrícola de Sintra**.
+- Não colocar passwords, tokens ou chaves privadas no repositório.
+- Proteger os dados através das políticas e permissões configuradas no Supabase.
+- Não alterar a base de fornecedores, cálculos ou estrutura dos mapas sem validar o impacto nas lojas.
+- Preservar os códigos e links dos mapas existentes.
+- Testar os perfis Central e Loja antes de publicar.

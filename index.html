@@ -1273,6 +1273,10 @@ async function guardarRespostaOnline() {
     if (!cloudData.lojas) cloudData.lojas = {};
     if (!cloudData.lojas[currentLoja]) cloudData.lojas[currentLoja] = {};
     if (!cloudData.lojas[currentLoja].respostas) cloudData.lojas[currentLoja].respostas = {};
+    // A data de preenchimento corresponde sempre ao dia em que o mapa é guardado online.
+    const dataHoje = new Date();
+    dataHoje.setMinutes(dataHoje.getMinutes() - dataHoje.getTimezoneOffset());
+    document.getElementById("dataPreenchimento").value = dataHoje.toISOString().slice(0, 10);
     cloudData.lojas[currentLoja].respostas[currentForn] = collectResposta();
     cloudData.lojas[currentLoja].respostaAt = nowStr();
     await cloudPut(blobId, cloudData);
